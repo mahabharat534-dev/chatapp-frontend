@@ -12,9 +12,10 @@ export const SocketProvider = ({ children }) => {
 
     useEffect(() => {
         if (!user) return;
-        socketRef.current = io(process.env.REACT_APP_SOCKET_URL, {
+        socketRef.current = io("https://chatapp-backend-vdlu.onrender.com", {
             auth: { userId: user._id },
         });
+
         socketRef.current.on("online_users", setOnlineUsers);
         return () => socketRef.current?.disconnect();
     }, [user]);
@@ -25,3 +26,4 @@ export const SocketProvider = ({ children }) => {
         </SocketContext.Provider>
     );
 };
+

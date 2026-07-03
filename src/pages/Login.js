@@ -2,9 +2,11 @@ import React, { useState } from "react";
 import axios from "axios";
 import { useAuth } from "../context/AuthContext";
 
+const API = "https://chatapp-backend-vdlu.onrender.com";
+
 const Login = () => {
     const { login } = useAuth();
-    const [step, setStep] = useState("email"); // email | otp | profile
+    const [step, setStep] = useState("email");
     const [email, setEmail] = useState("");
     const [otp, setOtp] = useState("");
     const [name, setName] = useState("");
@@ -12,16 +14,13 @@ const Login = () => {
     const [error, setError] = useState("");
     const [token, setToken] = useState("");
 
-    const API = process.env.REACT_APP_API_URL;
-
-    // Step 1 - Send OTP
     const handleSendOtp = async (e) => {
         e.preventDefault();
         if (!email) return setError("Please enter your email");
         setLoading(true);
         setError("");
         try {
-            await axios.post(`${API}/api/auth/send-otp`, { email });
+            await axios.post(`${API}/api/auth/send-otp`, { email }, { timeout: 120000 });
             setStep("otp");
         } catch (err) {
             setError(err.response?.data?.message || "Failed to send OTP");
@@ -30,14 +29,13 @@ const Login = () => {
         }
     };
 
-    // Step 2 - Verify OTP
     const handleVerifyOtp = async (e) => {
         e.preventDefault();
         if (!otp) return setError("Please enter OTP");
         setLoading(true);
         setError("");
         try {
-            const res = await axios.post(`${API}/api/auth/verify-otp`, { email, otp });
+            const res = await axios.post(`${API}/api/auth/verify-otp`, { email, otp }, { timeout: 120000 });
             setToken(res.data.token);
             if (res.data.isNew) {
                 setStep("profile");
@@ -51,14 +49,13 @@ const Login = () => {
         }
     };
 
-    // Step 3 - Save profile
     const handleSaveProfile = async (e) => {
         e.preventDefault();
         if (!name.trim()) return setError("Please enter your name");
         setLoading(true);
         setError("");
         try {
-            const res = await axios.post(`${API}/api/auth/profile`, { token, name });
+            const res = await axios.post(`${API}/api/auth/profile`, { token, name }, { timeout: 120000 });
             login(token, res.data);
         } catch (err) {
             setError("Failed to save profile");
