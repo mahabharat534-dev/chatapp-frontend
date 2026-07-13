@@ -1,0 +1,216 @@
+.admin-dashboard {
+    min-height: 100vh;
+    background: #f4f6f8;
+    font-family: -apple-system, Arial, sans-serif;
+}
+
+.admin-header {
+    background: #111827;
+    color: #fff;
+    padding: 20px 32px;
+}
+
+.admin-header h1 {
+    margin: 0;
+    font-size: 22px;
+}
+
+.admin-tabs {
+    display: flex;
+    gap: 4px;
+    background: #fff;
+    padding: 0 32px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.admin-tabs button {
+    background: none;
+    border: none;
+    padding: 14px 18px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #6b7280;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+}
+
+.admin-tabs button.active {
+    color: #111827;
+    border-bottom-color: #25d366;
+}
+
+.admin-content {
+    padding: 32px;
+}
+
+.admin-error {
+    background: #fee2e2;
+    color: #991b1b;
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+}
+
+.admin-loading {
+    color: #6b7280;
+    padding: 40px 0;
+    text-align: center;
+}
+
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+}
+
+.stat-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.stat-card.highlight {
+    border-left: 4px solid #f59e0b;
+}
+
+.stat-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: #111827;
+}
+
+.stat-label {
+    font-size: 13px;
+    color: #6b7280;
+}
+
+.admin-overview h3 {
+    font-size: 15px;
+    color: #374151;
+    margin-bottom: 12px;
+}
+
+.activity-chart {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.activity-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+    font-size: 13px;
+}
+
+.activity-date {
+    width: 90px;
+    color: #6b7280;
+}
+
+.activity-bar-track {
+    flex: 1;
+    background: #f3f4f6;
+    border-radius: 6px;
+    height: 10px;
+    overflow: hidden;
+}
+
+.activity-bar-fill {
+    background: #25d366;
+    height: 100%;
+}
+
+.activity-count {
+    width: 24px;
+    text-align: right;
+    color: #374151;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.admin-table th {
+    text-align: left;
+    font-size: 12px;
+    text-transform: uppercase;
+    color: #6b7280;
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.admin-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #f3f4f6;
+    font-size: 14px;
+    color: #111827;
+}
+
+.content-cell {
+    max-width: 260px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.danger-btn {
+    background: #fee2e2;
+    color: #b91c1c;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.action-cell button {
+    margin-right: 8px;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    background: #e5f9ee;
+    color: #067a3f;
+}
+
+.status-badge {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    text-transform: capitalize;
+}
+
+.status-badge.pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-badge.reviewed {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.status-badge.dismissed {
+    background: #e5e7eb;
+    color: #374151;
+}
+
+.empty {
+    color: #9ca3af;
+    text-align: center;
+    padding: 20px 0;
+}
