@@ -2,13 +2,15 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useAuth } from "../context/AuthContext";
 import { useNavigate } from "react-router-dom";
+import Carousel from "../components/Carousel";
 
 const Feed = () => {
     const { user, token, logout } = useAuth();
     const navigate = useNavigate();
     const [posts, setPosts] = useState([]);
     const [content, setContent] = useState("");
-    const [image, setImage] = useState("");
+    const [images, setImages] = useState([]);
+    const [uploading, setUploading] = useState(false);
     const [loading, setLoading] = useState(false);
     const [comment, setComment] = useState({});
 
@@ -29,23 +31,42 @@ const Feed = () => {
         if (!content.trim()) return;
         setLoading(true);
         try {
-            await axios.post(`${API}/api/posts`, { content, image }, { headers });
+            await axios.post(`${API}/api/posts`, { content, images }, { headers });
             setContent("");
-            setImage("");
+            setImages([]);
             fetchPosts();
         } catch (err) { console.error(err); }
         finally { setLoading(false); }
     };
 
     const handleImageUpload = async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const formData = new FormData();
-        formData.append("file", file);
-        formData.append("upload_preset", process.env.REACT_APP_CLOUDINARY_UPLOAD_PRESET);
-        const res = await fetch(`https://api.cloudinary.com/v1_1/${process.env.REACT_APP_CLOUDINARY_CLOUD_NAME}/image/upload`, { method: "POST", body: formData });
-        const data = await res.json();
-        setImage(data.secure_url);
+        const files = Array.from(e.target.files);
+        if (!files.length) return;
+        setUploading(true);
+        try {
+            const uploadedUrls = [];
+            for (const file of files) {
+                const formData = new FormData();
+                formData.append("file", file);
+                formData.append("upload_preset", process.env.REACT_APP_CLOUDINARY_UPLOAD_PRESET);
+                const res = await fetch(
+                    `https://api.cloudinary.com/v1_1/${process.env.REACT_APP_CLOUDINARY_CLOUD_NAME}/image/upload`,
+                    { method: "POST", body: formData }
+                );
+                const data = await res.json();
+                uploadedUrls.push(data.secure_url);
+            }
+            setImages((prev) => [...prev, ...uploadedUrls]);
+        } catch (err) {
+            console.error(err);
+        } finally {
+            setUploading(false);
+            e.target.value = "";
+        }
+    };
+
+    const removeImage = (urlToRemove) => {
+        setImages((prev) => prev.filter((url) => url !== urlToRemove));
     };
 
     const handleLike = async (postId) => {
@@ -95,13 +116,37 @@ const Feed = () => {
                                 rows={3}
                             />
                         </div>
-                        {image && <img src={image} alt="preview" style={{ width: "100%", borderRadius: "8px", marginTop: "10px" }} />}
+
+                        {images.length > 0 && (
+                            <div style={styles.previewGrid}>
+                                {images.map((url) => (
+                                    <div key={url} style={styles.previewItem}>
+                                        <img src={url} alt="preview" style={styles.previewImage} />
+                                        <button
+                                            type="button"
+                                            style={styles.removeBtn}
+                                            onClick={() => removeImage(url)}
+                                        >
+                                            ✕
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "12px" }}>
                             <label style={styles.uploadBtn}>
-                                📷 Photo
-                                <input type="file" accept="image/*" onChange={handleImageUpload} hidden />
+                                {uploading ? "Uploading..." : "📷 Photo"}
+                                <input
+                                    type="file"
+                                    accept="image/*"
+                                    multiple
+                                    onChange={handleImageUpload}
+                                    hidden
+                                    disabled={uploading}
+                                />
                             </label>
-                            <button style={styles.postBtn} type="submit" disabled={loading}>
+                            <button style={styles.postBtn} type="submit" disabled={loading || uploading}>
                                 {loading ? "Posting..." : "Post"}
                             </button>
                         </div>
@@ -127,7 +172,7 @@ const Feed = () => {
                         </div>
 
                         {post.content && <p style={{ margin: "12px 0" }}>{post.content}</p>}
-                        {post.image && <img src={post.image} alt="post" style={{ width: "100%", borderRadius: "8px", marginBottom: "10px" }} />}
+                        <Carousel images={post.images} />
 
                         <div style={{ display: "flex", gap: "16px", padding: "8px 0", borderTop: "1px solid #f0f0f0", borderBottom: "1px solid #f0f0f0" }}>
                             <button style={styles.actionBtn} onClick={() => handleLike(post._id)}>
@@ -169,18 +214,22 @@ const Feed = () => {
 
 const styles = {
     container: { minHeight: "100vh", background: "#f0f2f5" },
-    header: { background: "#00010a", padding: "12px 20px", display: "flex", justifyContent: "space-between", alignItems: "center", position: "sticky", top: 0, zIndex: 100 },
+    header: { background: "#25d366", padding: "12px 20px", display: "flex", justifyContent: "space-between", alignItems: "center", position: "sticky", top: 0, zIndex: 100 },
     headerBtn: { padding: "6px 14px", background: "rgba(255,255,255,0.2)", color: "#fff", border: "none", borderRadius: "6px", cursor: "pointer", fontSize: "14px" },
     content: { maxWidth: "600px", margin: "0 auto", padding: "20px 16px" },
     card: { background: "#fff", borderRadius: "12px", padding: "16px", marginBottom: "16px", boxShadow: "0 1px 3px rgba(0,0,0,0.08)" },
-    avatar: { width: "40px", height: "40px", borderRadius: "50%", background: "#000008", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: "700", fontSize: "16px", flexShrink: 0 },
+    avatar: { width: "40px", height: "40px", borderRadius: "50%", background: "#25d366", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: "700", fontSize: "16px", flexShrink: 0 },
     textarea: { flex: 1, border: "none", outline: "none", fontSize: "15px", resize: "none", background: "transparent", width: "100%" },
     uploadBtn: { padding: "6px 14px", background: "#f0f2f5", borderRadius: "6px", cursor: "pointer", fontSize: "14px", fontWeight: "500" },
-    postBtn: { padding: "8px 20px", background: "#00001c", color: "#fff", border: "none", borderRadius: "8px", fontSize: "14px", fontWeight: "600", cursor: "pointer" },
+    postBtn: { padding: "8px 20px", background: "#25d366", color: "#fff", border: "none", borderRadius: "8px", fontSize: "14px", fontWeight: "600", cursor: "pointer" },
     actionBtn: { background: "none", border: "none", cursor: "pointer", fontSize: "14px", color: "#65676b", fontWeight: "500", padding: "4px 8px" },
     deleteBtn: { background: "none", border: "none", cursor: "pointer", fontSize: "18px" },
     commentInput: { flex: 1, padding: "8px 12px", borderRadius: "20px", border: "1px solid #e0e0e0", outline: "none", fontSize: "14px" },
-    sendBtn: { padding: "8px 12px", background: "#000010", color: "#fff", border: "none", borderRadius: "50%", cursor: "pointer" },
+    sendBtn: { padding: "8px 12px", background: "#25d366", color: "#fff", border: "none", borderRadius: "50%", cursor: "pointer" },
+    previewGrid: { display: "flex", gap: "8px", flexWrap: "wrap", marginTop: "10px" },
+    previewItem: { position: "relative", width: "90px", height: "90px" },
+    previewImage: { width: "100%", height: "100%", objectFit: "cover", borderRadius: "8px" },
+    removeBtn: { position: "absolute", top: "-6px", right: "-6px", background: "#000", color: "#fff", border: "2px solid #fff", borderRadius: "50%", width: "22px", height: "22px", fontSize: "12px", cursor: "pointer", lineHeight: "0" },
 };
 
 export default Feed;
