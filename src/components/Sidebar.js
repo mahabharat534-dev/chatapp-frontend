@@ -44,6 +44,14 @@ const Sidebar = ({ onSelectChat, selectedChat }) => {
         } catch (err) { console.error(err); }
     };
 
+    const togglePin = async (e, chatId) => {
+        e.stopPropagation(); // don't trigger onSelectChat when clicking the pin icon
+        try {
+            const res = await axios.post(`${API}/api/chats/pin/${chatId}`, {}, { headers });
+            setChats((prev) => prev.map((c) => (c._id === chatId ? res.data : c)));
+        } catch (err) { console.error(err); }
+    };
+
     const getOtherUser = (chat) =>
         chat.participants?.find((p) => p._id !== user?._id);
 
@@ -52,6 +60,15 @@ const Sidebar = ({ onSelectChat, selectedChat }) => {
         const d = new Date(date);
         return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     };
+
+    const isPinned = (chat) => chat.pinnedBy?.includes(user?._id);
+
+    // Sort pinned chats to the top, keep relative order otherwise
+    const sortedChats = [...chats].sort((a, b) => {
+        const aPinned = isPinned(a) ? 1 : 0;
+        const bPinned = isPinned(b) ? 1 : 0;
+        return bPinned - aPinned;
+    });
 
     return (
         <div style={styles.sidebar}>
@@ -99,14 +116,18 @@ const Sidebar = ({ onSelectChat, selectedChat }) => {
                             No chats yet. Search for users to start chatting!
                         </p>
                     )}
-                    {chats.map((chat) => {
+                    {sortedChats.map((chat) => {
                         const other = getOtherUser(chat);
                         const isOnline = onlineUsers.includes(other?._id);
                         const isSelected = selectedChat?._id === chat._id;
+                        const pinned = isPinned(chat);
                         return (
                             <div
                                 key={chat._id}
-                                style={{ ...styles.chatItem, background: isSelected ? "#f0f2f5" : "#fff" }}
+                                style={{
+                                    ...styles.chatItem,
+                                    background: isSelected ? "#f0f2f5" : pinned ? "#fbfdf9" : "#fff",
+                                }}
                                 onClick={() => onSelectChat(chat)}
                             >
                                 <div style={{ position: "relative" }}>
@@ -114,14 +135,24 @@ const Sidebar = ({ onSelectChat, selectedChat }) => {
                                     {isOnline && <span style={styles.onlineDot} />}
                                 </div>
                                 <div style={styles.chatInfo}>
-                                    <div style={{ display: "flex", justifyContent: "space-between" }}>
-                                        <span style={styles.chatName}>{other?.name}</span>
+                                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                                        <span style={styles.chatName}>
+                                            {pinned && <span style={{ marginRight: "4px" }}>📌</span>}
+                                            {other?.name}
+                                        </span>
                                         <span style={styles.chatTime}>{formatTime(chat.lastMessage?.createdAt)}</span>
                                     </div>
                                     <p style={styles.chatPreview}>
                                         {chat.lastMessage?.type === "image" ? "📷 Photo" : chat.lastMessage?.content?.slice(0, 35) || "Start a conversation"}
                                     </p>
                                 </div>
+                                <button
+                                    style={{ ...styles.pinBtn, opacity: pinned ? 1 : 0.35 }}
+                                    onClick={(e) => togglePin(e, chat._id)}
+                                    title={pinned ? "Unpin chat" : "Pin chat"}
+                                >
+                                    📌
+                                </button>
                             </div>
                         );
                     })}
@@ -151,6 +182,7 @@ const styles = {
     chatName: { fontWeight: "500", fontSize: "15px", color: "#111" },
     chatTime: { fontSize: "12px", color: "#667781" },
     chatPreview: { margin: "2px 0 0", fontSize: "13px", color: "#667781", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" },
+    pinBtn: { background: "none", border: "none", cursor: "pointer", fontSize: "16px", padding: "4px", flexShrink: 0 },
 };
 
 export default Sidebar;
